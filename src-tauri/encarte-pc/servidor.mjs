@@ -15019,6 +15019,32 @@ function tituloSemMercado(titulo, pastaCliente) {
   }
   return t.trim() || titulo.trim();
 }
+var semAcento = (s) => s.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toUpperCase();
+var LOJAS = {
+  "SUP RODRIGUES": [
+    { nome: "PRE\xC7O CERTO", termos: ["PRECO CERTO"] },
+    { nome: "SUPER MAIS", termos: ["SUPER MAIS"] }
+  ],
+  "SUP BANDEIRANTES E MAIS PERTO": [
+    { nome: "BANDEIRANTES", termos: ["BANDEIRANTES"] },
+    { nome: "MAIS PERTO", termos: ["MAIS PERTO"] }
+  ],
+  "SUP 007": [
+    { nome: "VILA VELHA", termos: ["VILA VELHA"] },
+    { nome: "SERRA", termos: ["SERRA"] }
+  ]
+};
+function lojaDoTitulo(titulo, pastaCliente) {
+  const lojas = LOJAS[semAcento(pastaCliente.replace(/^\d+\.?\s*/, "")).trim()];
+  if (!lojas || !titulo.includes("|")) return "";
+  const antes = ` ${semAcento(titulo.slice(0, titulo.lastIndexOf("|"))).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+  const achadas = lojas.filter((l) => l.termos.some((t) => antes.includes(` ${t} `)));
+  return achadas.length === 1 ? achadas[0].nome : "";
+}
+function diaMes(data) {
+  const [, mes, dia] = data.split("-");
+  return `${dia}-${mes}`;
+}
 async function sugerirPasta(cliente, titulo, data) {
   const [ano, mes] = data.split("-");
   const baseCanon = `${cliente.canonico}/04 ENTREGAS/${ano}`;
@@ -15029,7 +15055,11 @@ async function sugerirPasta(cliente, titulo, data) {
   if (existente) pastaMes = existente;
   const pastaCli = cliente.canonico.split("/").pop() ?? "";
   let nome = tituloSemMercado(titulo, pastaCli).replace(/[<>:"/\\|?*]+/g, " ").replace(/\s{2,}/g, " ").trim().toUpperCase() || "ENCARTE";
-  if (!/^\d{4}-\d{2}-\d{2}/.test(nome)) nome = `${data} ${nome}`;
+  if (!/^(\d{4}-\d{2}-\d{2}|\d{2}-\d{2})(?!\d)/.test(nome)) {
+    const loja = lojaDoTitulo(titulo, pastaCli);
+    if (loja && !semAcento(nome).startsWith(semAcento(loja))) nome = `${loja} - ${nome}`;
+    nome = `${diaMes(data)} ${nome}`;
+  }
   return `${baseCanon}/${pastaMes}/${nome}`;
 }
 async function criarPastaAberta(pasta) {
@@ -15261,7 +15291,7 @@ function imagemDaPagina(html, base) {
 }
 
 // lib/encarte/internet.ts
-var LOJAS = [
+var LOJAS2 = [
   { host: "www.savegnago.com.br", nome: "Savegnago" },
   { host: "www.zonasul.com.br", nome: "Zona Sul" },
   { host: "www.bistek.com.br", nome: "Bistek" },
@@ -15336,7 +15366,7 @@ async function buscarPifPaf(q) {
   }
 }
 async function buscarInternet(q) {
-  const listas = await Promise.all([...LOJAS.map((l) => buscarLoja(l, q)), buscarPifPaf(q)]);
+  const listas = await Promise.all([...LOJAS2.map((l) => buscarLoja(l, q)), buscarPifPaf(q)]);
   const vistos = /* @__PURE__ */ new Set();
   const out = [];
   const max = Math.max(0, ...listas.map((l) => l.length));
