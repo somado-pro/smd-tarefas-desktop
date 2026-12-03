@@ -1,4 +1,4 @@
-// Motor de busca do banco de fotos — port da logica do matcher.py (skill encarte-matcher):
+// Motor de busca do banco de fotos — port da logica do matcher.py (skill montar-encarte, references/banco-e-match.md):
 // normaliza acento/pontuacao, gruda numero+unidade ("5 kg" -> "5kg", "2 lt" -> "2l"),
 // filtra por medida (tolerancia 10%) e pontua por cobertura de palavras (ordem nao importa).
 // Diferenca pro matcher: aceita PREFIXO ("achoc" acha "achocolatado"), porque aqui a pessoa
