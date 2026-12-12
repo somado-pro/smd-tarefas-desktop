@@ -1,0 +1,1 @@
+async function n(t,e,o){let i=t.from("conteudos").select("position").eq("list_id",e).is("deleted_at",null).order("position",{ascending:!1}).limit(1);i=o?i.eq("data_publicacao",o):i.is("data_publicacao",null);const{data:a}=await i.maybeSingle();return(a?.position??-1)+1}export{n as p};
