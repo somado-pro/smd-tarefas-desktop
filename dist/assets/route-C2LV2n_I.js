@@ -1,1 +1,0 @@
-import{N as e}from"./next-server-CskxMWOZ.js";import{k as a,gR as o}from"./index-Db51T-ME.js";async function p(){const t=await a();if(!t)return e.json({templates:[]});const s=await o(t);return e.json({templates:s})}export{p as GET};

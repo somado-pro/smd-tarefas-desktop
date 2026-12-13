@@ -1,7 +1,7 @@
 {
   "name": "smd-tarefas-desktop",
   "private": true,
-  "version": "0.3.61",
+  "version": "0.3.62",
   "scripts": {
     "tauri": "tauri"
   },
